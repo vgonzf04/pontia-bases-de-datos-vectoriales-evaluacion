@@ -10,6 +10,7 @@ import pandas as pd
 SESSION_ROOT = Path(__file__).resolve().parents[1]
 ESCI_DATA_DIRECTORY = SESSION_ROOT / "data"
 PRODUCTS_PATH = ESCI_DATA_DIRECTORY / "catalogo_muestra.csv"
+DEVELOPMENT_QUERIES_PATH = ESCI_DATA_DIRECTORY / "consultas_desarrollo.csv"
 JUDGMENTS_PATH = ESCI_DATA_DIRECTORY / "relevancias_desarrollo.csv"
 ESCI_MANIFEST_PATH = ESCI_DATA_DIRECTORY / "manifest.json"
 
@@ -33,6 +34,13 @@ PRODUCT_COLUMNS = {
     "active"
 }
 
+DEVELOPMENT_QUERIES_COLUMNS = {
+    "workload_id",
+    "query_id",
+    "query_text",
+    "query_type"
+}
+
 JUDGMENT_COLUMNS = {
     "query_id",
     "product_id",
@@ -43,6 +51,7 @@ JUDGMENT_COLUMNS = {
 @dataclass(frozen=True, slots=True)
 class EsciSample:
     products: pd.DataFrame
+    development_queries: pd.DataFrame
     judgments: pd.DataFrame
 
 
@@ -82,18 +91,24 @@ def add_searchable_text(products: pd.DataFrame) -> pd.DataFrame:
 
 def load_esci_sample(
     products_path: str | Path = PRODUCTS_PATH,
+    development_queries_path: str | Path = DEVELOPMENT_QUERIES_PATH,
     judgments_path: str | Path = JUDGMENTS_PATH,
+
 ) -> EsciSample:
 
     # leemos productos y relevancias
     products = pd.read_csv(products_path, keep_default_na=True)
+    development_queries = pd.read_csv(development_queries_path, keep_default_na=True)
     judgments = pd.read_csv(judgments_path, keep_default_na=True)
 
     # comprobamos que no faltan columnas obligatorias
     missing_product_columns = PRODUCT_COLUMNS - set(products.columns)
+    missing_development_queries_columns = DEVELOPMENT_QUERIES_COLUMNS - set(development_queries.columns)
     missing_judgment_columns = JUDGMENT_COLUMNS - set(judgments.columns)
     if missing_product_columns:
         raise ValueError(f"Missing product columns: {sorted(missing_product_columns)}")
+    if missing_development_queries_columns:
+        raise ValueError(f"Missing product columns: {sorted(missing_development_queries_columns)}")
     if missing_judgment_columns:
         raise ValueError(
             f"Missing judgment columns: {sorted(missing_judgment_columns)}"
@@ -121,7 +136,11 @@ def load_esci_sample(
         "product_id", ignore_index=True
     )
     # ordena por id y reinicia índices
+    normalized_development_queries = development_queries.sort_values(
+        ["query_id"], ignore_index=True
+    )
+    # ordena por id y reinicia índices
     normalized_judgments = judgments.sort_values(
         ["query_id"], ignore_index=True
     )
-    return EsciSample(normalized_products, normalized_judgments)
+    return EsciSample(normalized_products, normalized_development_queries, normalized_judgments)
