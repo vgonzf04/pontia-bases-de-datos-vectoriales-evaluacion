@@ -1,11 +1,33 @@
-# permite hacer referencia a una clase antes de crearla
 from __future__ import annotations
 
+import os
+from dotenv import load_dotenv
+from pathlib import Path
 import re
 from dataclasses import dataclass
-from pathlib import Path
 
 import pandas as pd
+
+
+# Cargar las variables de entorno
+load_dotenv()
+
+# Configuración de Qdrant
+QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
+RESOURCE_NAME = os.environ["RESOURCE_NAME"]
+
+# Configuración de búsqueda e ingesta
+TOP_K = 10
+BATCH_SIZE = 500
+
+# Configuración del modelo de embeddings
+MODEL_NAME = "intfloat/multilingual-e5-small"
+EMBEDDING_DIM = 384
+
+# Configuración inicial de HNSW
+HNSW_M = 24
+HNSW_EF_CONSTRUCT = 120
+HNSW_EF = 10
 
 SESSION_ROOT = Path(__file__).resolve().parents[1]
 ESCI_DATA_DIRECTORY = SESSION_ROOT / "data"
@@ -144,3 +166,10 @@ def load_esci_sample(
         ["query_id"], ignore_index=True
     )
     return EsciSample(normalized_products, normalized_development_queries, normalized_judgments)
+
+
+# Cargar csv
+sample = load_esci_sample()
+PRODUCTS = sample.products.copy()
+DEVELOPMENT_QUERIES = sample.development_queries.copy()
+JUDGMENTS = sample.judgments.copy()
