@@ -35,6 +35,15 @@ PRODUCTS_PATH = ESCI_DATA_DIRECTORY / "catalogo_muestra.csv"
 DEVELOPMENT_QUERIES_PATH = ESCI_DATA_DIRECTORY / "consultas_desarrollo.csv"
 JUDGMENTS_PATH = ESCI_DATA_DIRECTORY / "relevancias_desarrollo.csv"
 ESCI_MANIFEST_PATH = ESCI_DATA_DIRECTORY / "manifest.json"
+FILTERED_QUERIES_PATH = ESCI_DATA_DIRECTORY / "consultas_filtradas.csv"
+DUPLICATES_DEV_PATH = ESCI_DATA_DIRECTORY / "altas_desarrollo.csv"
+DUPLICATES_EVAL_PATH = ESCI_DATA_DIRECTORY / "altas_evaluacion.csv"
+
+EVALUATION_QUERIES_PATH = ESCI_DATA_DIRECTORY / "consultas_evaluacion.csv"
+EVALUATION_QUERIES = pd.read_csv(EVALUATION_QUERIES_PATH)
+
+RESULTS_DIRECTORY = SESSION_ROOT / "results"
+RESULTS_DIRECTORY.mkdir(parents=True, exist_ok=True)
 
 ESCI_GAINS = {"E": 3, "S": 2, "C": 1, "I": 0}
 ESCI_LABEL_NAMES = {
@@ -173,3 +182,6 @@ sample = load_esci_sample()
 PRODUCTS = sample.products.copy()
 DEVELOPMENT_QUERIES = sample.development_queries.copy()
 JUDGMENTS = sample.judgments.copy()
+FILTERED_QUERIES = pd.read_csv(FILTERED_QUERIES_PATH)
+DUPLICATES_DEV = pd.read_csv(DUPLICATES_DEV_PATH)
+DUPLICATES_EVAL = pd.read_csv(DUPLICATES_EVAL_PATH)

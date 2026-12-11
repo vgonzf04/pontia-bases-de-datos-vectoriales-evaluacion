@@ -12,6 +12,7 @@ from evaluation import (
 )
 import qdrant_client
 from qdrant_client import QdrantClient, models
+from database import client
 
 
 from config import (
@@ -23,8 +24,6 @@ from config import (
     JUDGMENTS,
     RESOURCE_NAME
 )
-
-client = QdrantClient(url=QDRANT_URL, api_key=None, timeout=60)
 
 
 def semantic_search(query: str, index, e5_model, n: int = TOP_K) -> []:
@@ -236,17 +235,28 @@ def qdrant_search(query_vector, *, hnsw_ef: int = HNSW_EF, k: int = TOP_K, brand
     ]
 
 
-def qdrant_query_search(query: str, model, k: int = TOP_K, hnsw_ef: int = HNSW_EF) -> list[dict]:
-    """Genera el embedding de la consulta y realiza la búsqueda en Qdrant"""
+def qdrant_query_search(
+    query: str,
+    model,
+    k: int = TOP_K,
+    hnsw_ef: int = HNSW_EF,
+    brand: str | None = None
+) -> list[dict]:
+    """Genera el embedding y realiza una búsqueda con filtro opcional."""
 
-    # embedding de la consulta
+    # Generar el embedding de la consulta
     query_vector = model.encode(
         ["query: " + query],
         normalize_embeddings=True
     )
 
-    # top k
-    return qdrant_search(query_vector, k=k, hnsw_ef=hnsw_ef)
+    # Recuperar los productos aplicando el filtro de marca
+    return qdrant_search(
+        query_vector,
+        k=k,
+        hnsw_ef=hnsw_ef,
+        brand=brand
+    )
     
 
 
@@ -272,3 +282,40 @@ def wait_for_indexing(timeout: int = 120) -> None:
         sleep(1)
 
     raise TimeoutError("La indexación no ha finalizado")
+
+def evaluate_filtered_queries(
+    queries,
+    e5_model,
+    k: int = TOP_K
+) -> list[dict]:
+    """Comprueba el cumplimiento del filtro de marca."""
+
+    results = []
+
+    for query in queries.itertuples():
+
+        # Ejecutar la búsqueda con filtro de marca
+        retrieved = qdrant_query_search(
+            query.query_text,
+            e5_model,
+            k=k,
+            brand=query.filter_value
+        )
+
+        # Contar los productos que incumplen el filtro
+        violations = sum(
+            item["brand"] != query.filter_value
+            for item in retrieved
+        )
+
+        # Almacenar los resultados de la comprobación
+        results.append({
+            "workload_id": query.workload_id,
+            "query": query.query_text,
+            "brand": query.filter_value,
+            "retrieved_count": len(retrieved),
+            "violations": violations,
+            "filter_passed": violations == 0
+        })
+
+    return results

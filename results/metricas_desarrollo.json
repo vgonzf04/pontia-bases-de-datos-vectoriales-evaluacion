@@ -1,0 +1,76 @@
+{
+    "ndcg_at_10": 0.6062239140446423,
+    "recall_at_10": 0.2539918862499507,
+    "mrr_at_10": 0.625,
+    "ann_recall_at_10": 0.9375000000000001,
+    "latency_p50_ms": 23.23993749996589,
+    "latency_p95_ms": 27.07287914981862,
+    "latency_mean_ms": 22.972007543717154,
+    "measurements": 160,
+    "repetitions": 20,
+    "warmup": 3,
+    "catalog_size": 1500,
+    "hnsw": {
+        "m": 24,
+        "ef_construct": 60,
+        "hnsw_ef": 10
+    },
+    "duplicates": {
+        "threshold": 0.9570000000000001,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0,
+        "false_negatives": 0
+    },
+    "filters": {
+        "passed": true,
+        "violations": 0
+    },
+    "idempotency": {
+        "count_before": 1500,
+        "count_after": 1500,
+        "added_products": 0,
+        "removed_products": 0,
+        "modified_payloads": 0,
+        "modified_vectors": 0,
+        "idempotency_passed": true
+    },
+    "visibility": [
+        {
+            "operation": "CREATE",
+            "record_id": "09765570-85db-4f92-8047-93b6b0cad278",
+            "id_visibility": true,
+            "vector_visibility": true,
+            "visibility_seconds": 0.00639512500129058,
+            "visibility_attempts": 1,
+            "visibility_passed": true
+        },
+        {
+            "operation": "UPDATE",
+            "record_id": "09765570-85db-4f92-8047-93b6b0cad278",
+            "id_visibility": true,
+            "vector_visibility": true,
+            "visibility_seconds": 0.007774666002660524,
+            "visibility_attempts": 1,
+            "visibility_passed": true
+        },
+        {
+            "operation": "DELETE",
+            "record_id": "09765570-85db-4f92-8047-93b6b0cad278",
+            "id_visibility": true,
+            "vector_visibility": true,
+            "visibility_seconds": 0.00796358300067368,
+            "visibility_attempts": 1,
+            "visibility_passed": true
+        }
+    ],
+    "environment": {
+        "os": "macOS-26.6.2-arm64-arm-64bit",
+        "architecture": "arm64",
+        "python": "3.12.13",
+        "database": "Qdrant Docker local",
+        "embedding_device": "mps:0",
+        "latency_scope": "Embedding + retrieval"
+    }
+}
